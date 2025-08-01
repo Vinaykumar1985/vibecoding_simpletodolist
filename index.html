@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple To-Do List</title>
+    <style>
+        /* Basic Reset & Body Styling */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* Main Container */
+        .todo-container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 25px;
+        }
+
+        /* Header */
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        /* Input Area */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #task-input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #due-date-input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            color: #555;
+            border-color: #ddd;
+        }
+
+        #assignee-input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            width: 120px;
+        }
+
+        #task-input:focus, #assignee-input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        #add-task-btn {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #add-task-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Task List */
+        #task-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #task-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 5px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        #task-list li:last-child {
+            border-bottom: none;
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+            gap: 15px;
+            /* To make sure the text doesn't overflow the container */
+            overflow: hidden;
+        }
+
+        #task-list li .task-text {
+            cursor: pointer;
+            user-select: none; /* Prevents text selection on click */
+            /* Prevent long text from breaking layout */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Completed Task Styling */
+        #task-list li.completed .task-text {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        #task-list li.completed .assignee {
+            color: #aaa;
+            background-color: #f8f9fa;
+            border: 1px solid #eee;
+        }
+
+        #task-list li.completed .due-date {
+            color: #aaa;
+        }
+
+        /* Delete Button */
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0; /* Hidden by default */
+            transition: opacity 0.3s;
+        }
+
+        #task-list li:hover .delete-btn {
+            opacity: 1; /* Show on hover */
+        }
+
+        .assignee {
+            font-size: 12px;
+            color: #17a2b8;
+            background-color: #e2f6f8;
+            padding: 3px 8px;
+            border-radius: 10px;
+            white-space: nowrap; /* Prevent name from wrapping */
+            flex-shrink: 0; /* Prevent the name from shrinking */
+            font-weight: 500;
+        }
+
+        .due-date {
+            font-size: 12px;
+            color: #6c757d;
+            background-color: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 10px;
+            white-space: nowrap; /* Prevent date from wrapping */
+            flex-shrink: 0; /* Prevent the date from shrinking */
+        }
+
+        /* Test Runner Styles */
+        #test-runner {
+            margin-top: 30px;
+            border-top: 2px solid #eee;
+            padding-top: 15px;
+        }
+
+        #test-results {
+            list-style-type: none;
+            padding: 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        #test-results li {
+            padding: 5px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        #test-results .pass { color: #28a745; }
+        #test-results .fail { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="todo-container">
+        <h1>To-Do List</h1>
+        <div class="input-area">
+            <input type="text" id="task-input" placeholder="Add a new task...">
+            <input type="text" id="assignee-input" placeholder="Assign to...">
+            <input type="date" id="due-date-input">
+            <button id="add-task-btn">Add</button>
+        </div>
+        <ul id="task-list">
+            <!-- Tasks will be added here dynamically -->
+        </ul>
+        <div id="test-runner">
+            <h2>Test Results</h2>
+            <ul id="test-results"></ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const taskInput = document.getElementById('task-input');
+            const assigneeInput = document.getElementById('assignee-input');
+            const dueDateInput = document.getElementById('due-date-input');
+            const addTaskBtn = document.getElementById('add-task-btn');
+            const taskList = document.getElementById('task-list');
+
+            // Function to add a new task
+            const addTask = () => {
+                const taskText = taskInput.value.trim();
+                const assignee = assigneeInput.value.trim();
+                const dueDate = dueDateInput.value;
+
+                if (taskText === '') {
+                    alert("Please enter a task.");
+                    return;
+                }
+
+                const li = document.createElement('li');
+
+                // Create a wrapper for the text and date
+                const contentWrapper = document.createElement('div');
+                contentWrapper.className = 'task-content';
+
+                const taskSpan = document.createElement('span');
+                taskSpan.className = 'task-text';
+                taskSpan.textContent = taskText;
+                contentWrapper.appendChild(taskSpan);
+
+                // Add assignee if it exists
+                if (assignee) {
+                    const assigneeSpan = document.createElement('span');
+                    assigneeSpan.className = 'assignee';
+                    assigneeSpan.textContent = `@${assignee}`;
+                    contentWrapper.appendChild(assigneeSpan);
+                }
+
+                // Add due date if it exists
+                if (dueDate) {
+                    const dueDateSpan = document.createElement('span');
+                    dueDateSpan.className = 'due-date';
+                    // To prevent timezone issues, treat date as UTC
+                    const date = new Date(dueDate + 'T00:00:00Z');
+                    dueDateSpan.textContent = `Due: ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC' }).format(date)}`;
+                    contentWrapper.appendChild(dueDateSpan);
+                }
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'Delete';
+
+                li.appendChild(contentWrapper);
+                li.appendChild(deleteBtn);
+                taskList.appendChild(li);
+
+                taskInput.value = '';
+                assigneeInput.value = '';
+                dueDateInput.value = '';
+                taskInput.focus();
+            };
+            //add a unit test to validate functionality
+            // Event handler for clicks on the task list (for completing and deleting)
+            const handleTaskListClick = (e) => {
+                const targetLi = e.target.closest('li');
+                if (!targetLi) return;
+
+                // Mark task as completed
+                if (e.target.classList.contains('task-text')) {
+                    targetLi.classList.toggle('completed');
+                }
+
+                // Delete task
+                if (e.target.classList.contains('delete-btn')) {
+                    targetLi.remove();
+                }
+            };
+
+            // Event Listeners
+            addTaskBtn.addEventListener('click', addTask);
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+            taskList.addEventListener('click', handleTaskListClick);
+
+            // --- Simple Test Suite ---
+            // A simple assertion function to display test results in the UI
+            const assert = (condition, message) => {
+                const resultsList = document.getElementById('test-results');
+                const li = document.createElement('li');
+                li.className = condition ? 'pass' : 'fail';
+                li.textContent = (condition ? 'PASS: ' : 'FAIL: ') + message;
+                resultsList.appendChild(li);
+                if (!condition) {
+                    console.error("Assertion Failed:", message);
+                }
+            };
+
+            // Main test runner function
+            const runAllTests = () => {
+                // Helper to reset the state before each test group
+                const beforeEach = () => {
+                    taskList.innerHTML = '';
+                    taskInput.value = '';
+                    assigneeInput.value = '';
+                    dueDateInput.value = '';
+                };
+
+                // --- Test 1: Add a valid task (Success Condition) ---
+                beforeEach();
+                taskInput.value = 'Test my application';
+                addTask();
+                assert(
+                    taskList.children.length === 1 && taskList.querySelector('.task-text').textContent === 'Test my application',
+                    'It should add a new task to the list.'
+                );
+
+                // --- Test 2: Attempt to add an empty task (Failure Condition) ---
+                beforeEach();
+                const originalAlert = window.alert; // Mock alert to prevent popup during test
+                let alertCalled = false;
+                window.alert = (msg) => { 
+                    console.log(`Mock Alert: ${msg}`);
+                    alertCalled = true; 
+                };
+                taskInput.value = '   '; // Input with only whitespace
+                addTask();
+                window.alert = originalAlert; // Restore original alert function
+                assert(
+                    taskList.children.length === 0 && alertCalled,
+                    'It should NOT add an empty task and should alert the user.'
+                );
+
+                // --- Test 3: Add a task with all details ---
+                beforeEach();
+                taskInput.value = 'Detailed Task';
+                assigneeInput.value = 'Gemini';
+                dueDateInput.value = '2025-01-01';
+                addTask();
+                const taskItem = taskList.querySelector('li');
+                const assigneeText = taskItem.querySelector('.assignee')?.textContent;
+                const dueDateText = taskItem.querySelector('.due-date')?.textContent;
+                assert(
+                    taskItem && assigneeText === '@Gemini' && dueDateText.includes('1/1/2025'),
+                    'It should add a task with an assignee and a due date.'
+                );
+
+                // --- Test 4: Mark a task as complete ---
+                beforeEach();
+                taskInput.value = 'Task to complete';
+                addTask();
+                taskList.querySelector('.task-text').click(); // Simulate click
+                assert(taskList.querySelector('li').classList.contains('completed'), 'It should mark a task as complete on click.');
+
+                // --- Test 5: Delete a task ---
+                beforeEach();
+                taskInput.value = 'Task to delete';
+                addTask();
+                taskList.querySelector('.delete-btn').click(); // Simulate click
+                assert(taskList.children.length === 0, 'It should delete a task when the delete button is clicked.');
+            };
+
+            // Run all tests automatically on page load
+            runAllTests();
+        });
+    </script>
+
+</body>
+</html>
